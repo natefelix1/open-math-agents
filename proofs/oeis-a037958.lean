@@ -15,20 +15,14 @@ open OMA.S_oeis_a037958
 /-- `(N + 1 - k) C(N+1, k) = (N + 1) C(N, k)` in the integers. -/
 theorem r_up (N k : ℕ) :
     ((N + 1 - k : ℕ) : ℤ) * ((N + 1).choose k : ℤ) = ((N + 1 : ℕ) : ℤ) * (N.choose k : ℤ) := by
-  have := Nat.choose_mul_succ_eq N k
-  have h : ((N.choose k * (N + 1) : ℕ) : ℤ) = (((N + 1).choose k * (N + 1 - k) : ℕ) : ℤ) := by
-    exact_mod_cast this
-  push_cast at h ⊢
-  linarith
+  simpa only [Nat.cast_mul, mul_comm] using
+    (congrArg (Nat.cast : ℕ → ℤ) (Nat.choose_mul_succ_eq N k)).symm
 
 /-- `(k + 1) C(N, k+1) = (N - k) C(N, k)` in the integers. -/
 theorem r_right (N k : ℕ) :
     ((k + 1 : ℕ) : ℤ) * (N.choose (k + 1) : ℤ) = ((N - k : ℕ) : ℤ) * (N.choose k : ℤ) := by
-  have := Nat.choose_succ_right_eq N k
-  have h : ((N.choose (k + 1) * (k + 1) : ℕ) : ℤ) = ((N.choose k * (N - k) : ℕ) : ℤ) := by
-    exact_mod_cast this
-  push_cast at h ⊢
-  linarith
+  simpa only [Nat.cast_mul, mul_comm] using
+    congrArg (Nat.cast : ℕ → ℤ) (Nat.choose_succ_right_eq N k)
 
 theorem main' : ∀ n : ℕ, 2 ≤ n →
     -((n : ℤ) + 9) * ((n : ℤ) - 8) * a n + 2 * (n : ℤ) * a (n - 1) +
@@ -41,14 +35,11 @@ theorem main' : ∀ n : ℕ, 2 ≤ n →
       obtain ⟨j, rfl⟩ : ∃ j, m = j + 5 := ⟨m - 5, by omega⟩
       subst hm
       have e0 : a (2 * (j + 5)) = ((2 * j + 10).choose (j + 1) : ℤ) := by
-        unfold a; rw [if_neg (by omega), show (2 * (j + 5) - 8) / 2 = j + 1 by omega,
-          show 2 * (j + 5) = 2 * j + 10 by ring]
+        unfold a; rw [if_neg (by omega)]; congr 2; omega
       have e1 : a (2 * (j + 5) - 1) = ((2 * j + 9).choose j : ℤ) := by
-        unfold a; rw [if_neg (by omega), show (2 * (j + 5) - 1 - 8) / 2 = j by omega,
-          show 2 * (j + 5) - 1 = 2 * j + 9 by omega]
+        unfold a; rw [if_neg (by omega)]; congr 2; omega
       have e2 : a (2 * (j + 5) - 2) = ((2 * j + 8).choose j : ℤ) := by
-        unfold a; rw [if_neg (by omega), show (2 * (j + 5) - 2 - 8) / 2 = j by omega,
-          show 2 * (j + 5) - 2 = 2 * j + 8 by omega]
+        unfold a; rw [if_neg (by omega)]; congr 2; omega
       rw [e0, e1, e2]
       have h1 := r_up (2 * j + 8) j
       have h2 := r_up (2 * j + 9) j
@@ -63,14 +54,11 @@ theorem main' : ∀ n : ℕ, 2 ≤ n →
       obtain ⟨j, rfl⟩ : ∃ j, m = j + 5 := ⟨m - 5, by omega⟩
       subst hm
       have e0 : a (2 * (j + 5) + 1) = ((2 * j + 11).choose (j + 1) : ℤ) := by
-        unfold a; rw [if_neg (by omega), show (2 * (j + 5) + 1 - 8) / 2 = j + 1 by omega,
-          show 2 * (j + 5) + 1 = 2 * j + 11 by ring]
+        unfold a; rw [if_neg (by omega)]; congr 2; omega
       have e1 : a (2 * (j + 5) + 1 - 1) = ((2 * j + 10).choose (j + 1) : ℤ) := by
-        unfold a; rw [if_neg (by omega), show (2 * (j + 5) + 1 - 1 - 8) / 2 = j + 1 by omega,
-          show 2 * (j + 5) + 1 - 1 = 2 * j + 10 by omega]
+        unfold a; rw [if_neg (by omega)]; congr 2; omega
       have e2 : a (2 * (j + 5) + 1 - 2) = ((2 * j + 9).choose j : ℤ) := by
-        unfold a; rw [if_neg (by omega), show (2 * (j + 5) + 1 - 2 - 8) / 2 = j by omega,
-          show 2 * (j + 5) + 1 - 2 = 2 * j + 9 by omega]
+        unfold a; rw [if_neg (by omega)]; congr 2; omega
       rw [e0, e1, e2]
       have r1 := r_up (2 * j + 10) (j + 1)
       have r2 := r_right (2 * j + 10) j
